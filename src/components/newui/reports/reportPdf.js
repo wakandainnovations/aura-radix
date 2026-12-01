@@ -1,6 +1,8 @@
 import { createWriter } from './pdfKit';
 import { drawInvestmentReport, investmentFileName, investmentShareText } from './investmentReportPdf';
 import { drawMovieReport, movieFileName, movieShareText } from './movieReportPdf';
+import { rightsValuationFileName, rightsValuationShareText } from './rightsValuationReport';
+import { renderRightsValuationPdf } from './rightsValuationReportPdf';
 
 // jsPDF is ~350 KB, so it's loaded on first use. Report actions call
 // preloadPdfLibrary() on mount: navigator.share() must run soon after the
@@ -11,10 +13,13 @@ export function preloadPdfLibrary() {
   return jsPdfModule;
 }
 
-// Per-kind layout, file name and WhatsApp message.
+// Per-kind layout, file name and WhatsApp message. Kinds with `draw` lay out
+// onto a plain jsPDF document; the rights-valuation report builds its own
+// document (`render`) because it loads fonts and its poster first.
 const KINDS = {
   'investment-advisor': { draw: drawInvestmentReport, fileName: investmentFileName, shareText: investmentShareText, label: 'Investment Advisor' },
   'movie-intelligence': { draw: drawMovieReport, fileName: movieFileName, shareText: movieShareText, label: 'Movie Report' },
+  'rights-valuation': { render: renderRightsValuationPdf, fileName: rightsValuationFileName, shareText: rightsValuationShareText, label: 'Rights Valuation Report' },
 };
 const kindOf = (report) => KINDS[report.kind] ?? KINDS['investment-advisor'];
 
@@ -28,10 +33,12 @@ export function reportShareText(report) {
 }
 
 export async function renderReportPdf(report) {
+  const kind = kindOf(report);
   const { jsPDF } = await preloadPdfLibrary();
+  if (kind.render) return kind.render(jsPDF, report);
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-  doc.setProperties({ title: `${report.title} - ${kindOf(report).label}`, creator: 'FRAMEHOUSE' });
-  kindOf(report).draw(doc, createWriter(doc), report);
+  doc.setProperties({ title: `${report.title} - ${kind.label}`, creator: 'FRAMEHOUSE' });
+  kind.draw(doc, createWriter(doc), report);
   return doc.output('blob');
 }
 

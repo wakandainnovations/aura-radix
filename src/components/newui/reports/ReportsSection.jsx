@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useIsMutating, useMutation } from '@tanstack/react-query';
-import { FileText, Sparkles, Trash2, ExternalLink, Clapperboard, Loader2, AlertCircle } from 'lucide-react';
+import { FileText, Sparkles, Trash2, ExternalLink, Clapperboard, Loader2, AlertCircle, Scale } from 'lucide-react';
 import SectionHeader from '../shared/SectionHeader';
 import { CARD, thClass, tdClass, trClass } from '../theme';
 import { formatCompact } from '../formatCompact';
 import ReportActions from './ReportActions';
 import { openReportPdf } from './reportPdf';
 import { REPORT_KIND_LABELS, deleteReport, loadReports } from './reportsStore';
-import { ReportNotEntitledError, generateMovieReport, movieReportSummary } from './movieReport';
+import { ReportNotEntitledError, movieReportSummary } from './movieReport';
+import { RIGHTS_VALUATION_KIND, generateRightsValuationReport, rightsValuationSummary } from './rightsValuationReport';
 import { budgetBands, capitalize, formatInr } from '../aiinsights/investmentAdvisorUtils';
 
 const TH = `${thClass} whitespace-nowrap`;
@@ -28,12 +29,16 @@ const HEALTH_PILL = { Excellent: GOOD, Good: GOOD, Fair: WARN, Average: WARN, Po
 const KIND_ICON = {
   'investment-advisor': { Icon: Sparkles, className: 'bg-violet-500/15 text-violet-300' },
   'movie-intelligence': { Icon: Clapperboard, className: 'bg-blue-500/15 text-blue-400' },
+  [RIGHTS_VALUATION_KIND]: { Icon: Scale, className: 'bg-blue-500/15 text-blue-400' },
 };
 
+// "Movie reports" covers the rights-valuation reports the button generates now
+// and the older marketing-intelligence reports saved before it.
+const MOVIE_KINDS = ['movie-intelligence', RIGHTS_VALUATION_KIND];
 const FILTERS = [
-  { key: 'all', label: 'All' },
-  { key: 'movie-intelligence', label: 'Movie reports' },
-  { key: 'investment-advisor', label: 'Investment Advisor' },
+  { key: 'all', label: 'All', matches: () => true },
+  { key: 'movie', label: 'Movie reports', matches: (kind) => MOVIE_KINDS.includes(kind) },
+  { key: 'investment-advisor', label: 'Investment Advisor', matches: (kind) => kind === 'investment-advisor' },
 ];
 
 function formatDate(iso, withTime = false) {
@@ -46,6 +51,20 @@ function formatDate(iso, withTime = false) {
 
 // What each kind shows in the details line, Summary cell and Release column.
 function describe(report) {
+  if (report.kind === RIGHTS_VALUATION_KIND) {
+    const data = report.data ?? {};
+    const m = data.movie ?? {};
+    const s = rightsValuationSummary(data);
+    return {
+      details: [m.language, m.genre, m.director && `Dir. ${m.director}`].filter(Boolean).join(' · '),
+      pill: { label: s.statusLabel, className: s.upcoming ? WARN : GOOD },
+      figures: [
+        ...s.figures,
+        s.sellingPoints.length > 0 && `${s.sellingPoints.length} selling point${s.sellingPoints.length === 1 ? '' : 's'}`,
+      ].filter(Boolean).join(' · '),
+      releaseDate: m.releaseDate,
+    };
+  }
   if (report.kind === 'movie-intelligence') {
     const data = report.data ?? {};
     const e = data.entity ?? {};
@@ -147,9 +166,10 @@ function GeneratingRow({ movieName }) {
             <Loader2 className="w-4 h-4 animate-spin" />
           </div>
           <div>
-            <div className="font-semibold text-white/85">Building the movie report{movieName ? ` for ${movieName}` : ''}…</div>
+            <div className="font-semibold text-white/85">Building the rights valuation report{movieName ? ` for ${movieName}` : ''}…</div>
             <div className="text-[11px] text-white/40 mt-0.5">
-              Pulling today's sentiment, audience, influencer and competitor data. This takes about a minute; you can leave this page.
+              Comparing it with similar-budget, similarly rated, same-genre and same-talent films, plus its live social reach.
+              You can leave this page.
             </div>
           </div>
         </div>
@@ -172,7 +192,7 @@ export default function ReportsSection({ selectedMovie, userName, onNavigate }) 
 
   const generate = useMutation({
     mutationKey: GENERATE_KEY,
-    mutationFn: generateMovieReport,
+    mutationFn: generateRightsValuationReport,
   });
   // Generation outlives this page (the report is saved inside
   // generateMovieReport), so the pending state comes from the mutation cache,
@@ -192,14 +212,15 @@ export default function ReportsSection({ selectedMovie, userName, onNavigate }) 
   }
 
   const isGenerating = generatingCount > 0;
-  const visible = filter === 'all' ? reports : reports.filter((r) => (r.kind ?? 'investment-advisor') === filter);
+  const matches = (FILTERS.find((f) => f.key === filter) ?? FILTERS[0]).matches;
+  const visible = reports.filter((r) => matches(r.kind ?? 'investment-advisor'));
 
   const generateButton = (
     <button
       type="button"
       onClick={handleGenerate}
       disabled={!selectedMovie || isGenerating}
-      title={selectedMovie ? `Everything FRAMEHOUSE knows about ${selectedMovie.name}, as a shareable PDF` : 'Pick a movie first'}
+      title={selectedMovie ? `${selectedMovie.name} against comparable films, as a PDF for OTT / satellite rights buyers` : 'Pick a movie first'}
       className="h-10 flex items-center gap-2 px-4 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-blue-900/30 transition-all disabled:opacity-60"
     >
       {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Clapperboard className="w-4 h-4" />}

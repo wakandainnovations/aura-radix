@@ -8,6 +8,7 @@ const storageKey = (username) => `framehouse:reports:${username || 'anonymous'}`
 export const REPORT_KIND_LABELS = {
   'investment-advisor': 'Investment Advisor',
   'movie-intelligence': 'Movie Report',
+  'rights-valuation': 'Rights Valuation',
 };
 
 export function createReportId() {
