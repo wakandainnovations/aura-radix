@@ -18,6 +18,7 @@ import ContentAnalysisView from './ai-dashboard/ContentAnalysisView';
 import GenreIntelligenceView from './ai-dashboard/GenreIntelligenceView';
 import MarketingAggregationView from './ai-dashboard/MarketingAggregationView';
 import EntityReportView from './ai-dashboard/EntityReportView';
+import RightsValuationReportView from './ai-dashboard/RightsValuationReportView';
 import CheckpointsView from './checkpoints/CheckpointsView';
 import EntityManagementView from './entity-management/EntityManagementView';
 import ReplyTemplatesView from './workspace/ReplyTemplatesView';
@@ -585,7 +586,7 @@ export default function PRCommandCenter() {
         )}
 
         {/* Welcome Screen - Show when no entity is selected yet (except standalone views) */}
-        {isAuthenticated && hasLoadedEntities && selectedEntities.length === 0 && !isLoadingEntities && !['entity-management', 'spreader-analysis', 'user-intelligence', 'content-analysis', 'genre-intelligence', 'marketing-aggregation', 'reply-templates', 'alert-rules', 'crisis-playbooks', 'abuse-reports', 'workspace-export', 'license', 'admin-licenses', 'admin-offer-keys', 'admin-prices', 'admin-tracked-releases'].includes(activeView) && (
+        {isAuthenticated && hasLoadedEntities && selectedEntities.length === 0 && !isLoadingEntities && !['entity-management', 'spreader-analysis', 'user-intelligence', 'content-analysis', 'genre-intelligence', 'marketing-aggregation', 'reply-templates', 'alert-rules', 'crisis-playbooks', 'abuse-reports', 'workspace-export', 'rights-valuation', 'license', 'admin-licenses', 'admin-offer-keys', 'admin-prices', 'admin-tracked-releases'].includes(activeView) && (
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center">
               <h2 className="text-5xl font-bold text-foreground mb-4">Welcome to Project Aura</h2>
@@ -635,6 +636,9 @@ export default function PRCommandCenter() {
         )}
         {isAuthenticated && activeView === 'abuse-reports' && <AbuseReportsView />}
         {isAuthenticated && activeView === 'workspace-export' && <WorkspaceExportView />}
+        {isAuthenticated && activeView === 'rights-valuation' && (
+          <RightsValuationReportView primaryEntity={primaryEntity} movieEntities={movieEntities} />
+        )}
 
         {/* Views Router — renders as soon as an entity is selected. Individual
             panels (mentions feed, KPI cards, charts) show their own loading /

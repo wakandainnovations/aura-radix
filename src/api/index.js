@@ -12,4 +12,5 @@ export { replyTemplateService } from './replyTemplateService';
 export { alertRuleService } from './alertRuleService';
 export { playbookService } from './playbookService';
 export { workspaceService } from './workspaceService';
+export { rightsValuationService } from './rightsValuationService';
 export { reportAbuseService, ABUSE_CATEGORIES, ABUSE_STATUSES } from './reportAbuseService';

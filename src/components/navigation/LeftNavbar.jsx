@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LayoutDashboard, BarChart3, AlertTriangle, Boxes, Users, Flag, Wrench, Briefcase, FileText, ChevronDown, ChevronRight, Lock, UserCircle, ShieldCheck } from 'lucide-react';
+import { LayoutDashboard, BarChart3, AlertTriangle, Boxes, Users, Flag, Wrench, Briefcase, FileText, ChevronDown, ChevronRight, Lock, UserCircle, ShieldCheck, Scale } from 'lucide-react';
 import { useLicense } from '../../contexts/LicenseContext';
 import { FEATURE_KEYS } from '../../lib/licensing';
 
@@ -8,6 +8,7 @@ import { FEATURE_KEYS } from '../../lib/licensing';
 const NAV_FEATURE = {
   checkpoints: FEATURE_KEYS.CHECKPOINTS,
   'entity-report': FEATURE_KEYS.INTELLIGENCE_REPORT,
+  'rights-valuation': FEATURE_KEYS.INTELLIGENCE_REPORT,
   'crisis-management': FEATURE_KEYS.CRISIS,
   'user-intelligence': FEATURE_KEYS.AUDIENCE_CONTENT,
   'spreader-analysis': FEATURE_KEYS.AUDIENCE_CONTENT,
@@ -40,6 +41,7 @@ export default function LeftNavbar({ activeTab, onTabChange, isAdmin = false }) 
     { id: 'entity-management', label: 'Manage Entities', icon: Boxes },
     { id: 'checkpoints', label: 'Checkpoints', icon: Flag },
     { id: 'entity-report', label: 'Intelligence Report', icon: FileText },
+    { id: 'rights-valuation', label: 'Rights Valuation', icon: Scale },
     {
       id: 'ai-insights',
       label: 'AI Insights',
